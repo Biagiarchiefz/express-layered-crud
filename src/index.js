@@ -1,6 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';      // prisma client digunakan untuk berinteraksi dengan database
 // import pkg from '@prisma/client';
 // const { PrismaClient } = pkg;
 
@@ -12,17 +12,46 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT;
 
+// digunakan untuk agar server bisa menerima dan mambaca data JSON dari client.
+app.use(express.json());
+
 // get merupakan http method untuk mengambil data dari server
 app.get('/api', (req, res) => {
   res.send('Selamat datang di API kamiiii!');
 
-  // prisma.$executeRaw`SELECT 1`; // contoh penggunaan prisma untuk menjalankan query mentah
+  // prisma.$executeRaw`SELECT 1`; // contoh penggunaan prisma untuk menjalankan query mentah/mentah
 
 });
 
 app.get('/products', async (req, res) => {
-  const products = await prisma.product.findMany(); 
-  res.send(products);
+  // findMany() === SELECT * FROM product
+  // await digunakan untuk menunggu hasil dari operasi product baru send dilakukan
+  const products = await prisma.product.findMany({
+    where: { name: { contains: 'ip' } } // contoh penggunaan filter untuk mengambil produk dengan nama yang mengandung 'ip'
+  }); 
+  // products akan berisi array of object yang merupakan data dari tabel product
+  res.send({message : 'Berhasil mengambil data produk', data: products});
+});
+
+app.post('/products', async (req, res) => {
+  const newProductData = req.body;
+  // method create menerima object, dalam object ada properti yang namanya data
+  const product = await prisma.product.create({
+    data: {
+      name: newProductData.name,
+      price: newProductData.price,
+      description: newProductData.description,
+      imageUrl: newProductData.imageUrl
+
+    }
+  })
+
+  res.status(201).send(
+    {
+      message : "data berhasil di kirim",
+      data : product
+    }
+  )
 });
 
 app.listen(PORT, () => {
