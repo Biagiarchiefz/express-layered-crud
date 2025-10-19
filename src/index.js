@@ -33,6 +33,7 @@ app.get('/products', async (req, res) => {
   res.send({message : 'Berhasil mengambil data produk', data: products});
 });
 
+
 app.post('/products', async (req, res) => {
   const newProductData = req.body;
   // method create menerima object, dalam object ada properti yang namanya data
@@ -53,6 +54,22 @@ app.post('/products', async (req, res) => {
     }
   )
 });
+
+
+// idnya nnti kita harus kirim pada saat fetch atau pemanggilan si endpointnya
+app.delete("/products/:id", async (req, res) => {
+  // kita dapetin idnya dulu
+  const productId = req.params.id;
+
+  // delete data berdasarkan id yang dikirim
+  await prisma.product.delete({
+    where: {
+      id: parseInt(productId),
+    }
+  })
+
+  res.send("data product berhasil di hapus")
+})
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
