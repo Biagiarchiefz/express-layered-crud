@@ -1,8 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';      // prisma client digunakan untuk berinteraksi dengan database
-// import pkg from '@prisma/client';
-// const { PrismaClient } = pkg;
 
 
 // di dalam variable prisma ini terdapat method-method untuk berinteraksi dengan database kita
@@ -26,9 +24,7 @@ app.get('/api', (req, res) => {
 app.get('/products', async (req, res) => {
   // findMany() === SELECT * FROM product
   // await digunakan untuk menunggu hasil dari operasi product baru send dilakukan
-  const products = await prisma.product.findMany({
-    where: { name: { contains: 'ip' } } // contoh penggunaan filter untuk mengambil produk dengan nama yang mengandung 'ip'
-  }); 
+  const products = await prisma.product.findMany(); 
   // products akan berisi array of object yang merupakan data dari tabel product
   res.send({message : 'Berhasil mengambil data produk', data: products});
 });
@@ -59,7 +55,7 @@ app.post('/products', async (req, res) => {
 // idnya nnti kita harus kirim pada saat fetch atau pemanggilan si endpointnya
 app.delete("/products/:id", async (req, res) => {
   // kita dapetin idnya dulu
-  const productId = req.params.id;
+  const productId = req.params.id;   // string
 
   // delete data berdasarkan id yang dikirim
   await prisma.product.delete({
@@ -70,6 +66,30 @@ app.delete("/products/:id", async (req, res) => {
 
   res.send("data product berhasil di hapus")
 })
+
+
+app.put("/products/:id", async (req, res) => {
+  const productsId = req.params.id
+  const productsData = req.body
+  const product = await prisma.product.update({
+    where: {
+      id : parseInt(productsId)
+    },
+    data : {
+      name: productsData.name,
+      price: productsData.price,
+      description: productsData.description,
+      imageUrl: productsData.imageUrl
+    }
+  })
+
+  res.send({
+    message: "data berhasil di update",
+    data : product
+  })
+
+})
+
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
