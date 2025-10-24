@@ -65,8 +65,8 @@ router.delete("/:id", async (req, res) => {
 });
 
 router.put("/:id", async (req, res) => {
-  const productsId = req.params.id;
-  const productsData = parseInt(req.body);
+  const productsId = parseInt(req.params.id);
+  const productsData = req.body;
 
   // kalau bener tidak ada datanya, yaudah jadi true
   // ini yang membuat perbedaan antara put dan patch, kalau put fields harus di isi semua
@@ -91,8 +91,8 @@ router.put("/:id", async (req, res) => {
 
 router.patch("/:id", async (req, res) => {
   try {
-    const productsId = req.params.id;
-    const productsData = parseInt(req.body);
+    const productsId = parseInt(req.params.id);
+    const productsData = req.body;
 
     const product = await editProductById(productsId, productsData);
     res.send({
